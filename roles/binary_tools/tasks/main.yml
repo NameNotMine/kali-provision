@@ -36,6 +36,17 @@
       apt azure-cli package nor the zip fallback produced a working az on
       PATH. stderr: {{ az_version_check.stderr }}
 
+- name: Install a CPU OpenCL runtime for hashcat
+  # Building hashcat doesn't get it a compute platform -- without this,
+  # hashcat finds zero OpenCL/CUDA/HIP platforms at all (not even CPU) on a
+  # VM with no GPU passthrough, and every run fails immediately.
+  become: true
+  ansible.builtin.apt:
+    name:
+      - pocl-opencl-icd
+      - ocl-icd-libopencl1
+    state: present
+
 - name: Build hashcat from source
   block:
     - name: Clone hashcat
